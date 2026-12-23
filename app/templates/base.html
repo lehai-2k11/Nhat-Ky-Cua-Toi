@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eee7d8"><title>{% block title %}Nhật ký của tôi{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">Nhật ký <i>của tôi</i></a><nav>
+<a href="/">Trang chủ</a>{% if user %}<a href="/viet-bai">Viết bài</a><a href="/tai-khoan">Tài khoản</a>{% if user.is_admin %}<a href="/quan-tri">Quản trị</a>{% endif %}<form class="inline" method="post" action="/dang-xuat"><button class="linkbtn">Đăng xuất</button></form>{% else %}<a href="/dang-nhap">Đăng nhập</a><a class="nav-cta" href="/dang-ky">Tham gia</a>{% endif %}<button id="themeToggle" class="theme-toggle" type="button" aria-label="Đổi giao diện">◐</button>
+</nav></header>
+<main>{% block content %}{% endblock %}</main>
+<footer><span>Nhật ký của tôi</span><span>Viết để hiểu mình · Đọc để hiểu nhau</span></footer>
+<script>
+const saved=localStorage.getItem('journal-theme'); if(saved==='dark') document.body.classList.add('dark');
+document.getElementById('themeToggle').addEventListener('click',()=>{document.body.classList.toggle('dark');localStorage.setItem('journal-theme',document.body.classList.contains('dark')?'dark':'light')});
+</script>
+</body></html>
