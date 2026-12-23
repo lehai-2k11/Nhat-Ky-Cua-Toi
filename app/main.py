@@ -69,15 +69,46 @@ def health():
     return {"status": "ok"}
 
 @app.get("/", response_class=HTMLResponse)
-def home(request: Request, category: str = "", q: str = "", db: Session = Depends(get_db)):
-    stmt = select(Post).options(joinedload(Post.category), joinedload(Post.author)).where(Post.is_public == True, Post.is_draft == False)
-    if category:
-        stmt = stmt.join(Category).where(Category.slug == category)
+def home(request: Request, q: str = "", db: Session = Depends(get_db)):
+    """Trang chủ hiển thị các chuyên mục; tìm kiếm mới hiển thị danh sách bài phù hợp."""
+    user = current_user(request, db)
+    categories = db.scalars(select(Category).order_by(Category.name, Category.id)).all()
+    category_counts = dict(db.execute(
+        select(Post.category_id, func.count(Post.id))
+        .where(Post.is_public == True, Post.is_draft == False, Post.category_id.is_not(None))
+        .group_by(Post.category_id)
+    ).all())
+
+    search_posts = []
     if q.strip():
-        stmt = stmt.where(Post.title.ilike(f"%{q.strip()[:80]}%"))
-    posts = db.scalars(stmt.order_by(desc(Post.created_at)).limit(60)).all()
-    categories = db.scalars(select(Category).order_by(Category.name)).all()
-    return render(request, "home.html", posts=posts, categories=categories, selected_category=category, q=q, user=current_user(request, db))
+        search_posts = db.scalars(
+            select(Post).options(joinedload(Post.category), joinedload(Post.author))
+            .where(Post.is_public == True, Post.is_draft == False,
+                   Post.title.ilike(f"%{q.strip()[:80]}%"))
+            .order_by(desc(Post.created_at), desc(Post.id)).limit(60)
+        ).all()
+
+    return render(request, "home.html", categories=categories,
+                  category_counts=category_counts, search_posts=search_posts,
+                  q=q, user=user)
+
+@app.get("/chuyen-muc/{slug}", response_class=HTMLResponse)
+def category_page(slug: str, request: Request, db: Session = Depends(get_db)):
+    category = db.scalar(select(Category).where(Category.slug == slug))
+    if not category:
+        raise HTTPException(404, "Không tìm thấy chuyên mục.")
+
+    # Chỉ đánh số các bài công khai đang hiển thị trong chuyên mục.
+    # Số 1 là bài được tạo sớm nhất; khi chuyển chuyên mục, thứ tự tự tính lại.
+    posts = db.scalars(
+        select(Post).options(joinedload(Post.author), joinedload(Post.category))
+        .where(Post.category_id == category.id,
+               Post.is_public == True, Post.is_draft == False)
+        .order_by(Post.created_at, Post.id)
+    ).all()
+    post_numbers = {post.id: index for index, post in enumerate(posts, start=1)}
+    return render(request, "category.html", category=category, posts=posts,
+                  post_numbers=post_numbers, user=current_user(request, db))
 
 @app.get("/bai/{slug}", response_class=HTMLResponse)
 def read_post(slug: str, request: Request, db: Session = Depends(get_db)):

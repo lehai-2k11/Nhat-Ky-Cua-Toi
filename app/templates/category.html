@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }} — Nhật ký của tôi{% endblock %}
+{% block content %}
+<section class="category-heading">
+  <a class="back" href="/">← Quay lại thư viện chuyên mục</a>
+  <div class="eyebrow">CHUYÊN MỤC</div>
+  <h1>{{ category.name }}</h1>
+  <p>{{ posts|length }} bài viết · Sắp xếp từ bài được viết sớm nhất</p>
+</section>
+<section class="content-wrap category-posts-wrap">
+  <div class="category-post-list">
+    {% for p in posts %}
+    <article class="category-post-row">
+      <div class="post-number">{{ post_numbers[p.id] }}</div>
+      <div class="category-post-main">
+        <div class="card-meta">{{ p.created_at.strftime('%d/%m/%Y') }} · {{ p.author.display_name or p.author.username }}</div>
+        <h2><a href="/bai/{{ p.slug }}">{{ p.title }}</a></h2>
+        <p>{{ p.excerpt or p.content[:220] }}</p>
+        <div class="category-post-foot"><span>{{ p.views }} lượt đọc</span><a href="/bai/{{ p.slug }}">Đọc bài viết →</a></div>
+      </div>
+    </article>
+    {% else %}
+    <div class="empty"><h3>Chuyên mục này chưa có bài viết công khai</h3><p>Khi có bài viết được thêm vào, chúng sẽ xuất hiện ở đây theo thứ tự thời gian.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

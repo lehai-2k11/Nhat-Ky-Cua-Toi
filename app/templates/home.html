@@ -1,5 +1,39 @@
-{% extends "base.html" %}{% block title %}Nhật ký của tôi — Góc viết và chiêm nghiệm{% endblock %}{% block content %}
-<section class="hero"><div class="eyebrow">MỘT GÓC NHỎ ĐỂ DỪNG LẠI</div><h1>Viết xuống điều<br><em>khó nói thành lời.</em></h1><p>Nơi lưu giữ những câu chuyện, suy nghĩ và điều ta đang học cách thấu hiểu.</p>{% if user %}<a class="button" href="/viet-bai">Bắt đầu viết</a>{% else %}<a class="button" href="/dang-ky">Tạo góc viết của bạn</a>{% endif %}</section>
-<section class="content-wrap"><div class="section-head"><div><div class="eyebrow">THƯ VIỆN BÀI VIẾT</div><h2>Những trang gần đây</h2></div><form class="search" method="get"><input name="q" value="{{ q }}" placeholder="Tìm theo tiêu đề…"><button> Tìm </button></form></div>
-<div class="chips"><a class="{% if not selected_category %}active{% endif %}" href="/">Tất cả</a>{% for c in categories %}<a class="{% if selected_category==c.slug %}active{% endif %}" href="/?category={{ c.slug }}">{{ c.name }}</a>{% endfor %}</div>
-<div class="post-grid">{% for p in posts %}<article class="post-card"><div class="card-meta">{{ p.category.name if p.category else 'Chưa phân loại' }} · {{ p.created_at.strftime('%d/%m/%Y') }}</div><h3><a href="/bai/{{ p.slug }}">{{ p.title }}</a></h3><p>{{ p.excerpt or p.content[:180] }}</p><div class="card-foot"><span>✍ {{ p.author.display_name or p.author.username }}</span><span>{{ p.views }} lượt đọc</span></div></article>{% else %}<div class="empty"><h3>Chưa có bài viết công khai</h3><p>Khi có bài viết được chia sẻ, chúng sẽ xuất hiện ở đây.</p></div>{% endfor %}</div></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}Nhật ký của tôi — Thư viện chuyên mục{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow">MỘT GÓC NHỎ ĐỂ DỪNG LẠI</div>
+  <h1>Viết xuống điều<br><em>khó nói thành lời.</em></h1>
+  <p>Nơi lưu giữ những câu chuyện, suy nghĩ và điều ta đang học cách thấu hiểu.</p>
+  {% if user %}<a class="button" href="/viet-bai">Bắt đầu viết</a>{% else %}<a class="button" href="/dang-ky">Tạo góc viết của bạn</a>{% endif %}
+</section>
+<section class="content-wrap">
+  <div class="section-head">
+    <div><div class="eyebrow">THƯ VIỆN BÀI VIẾT</div><h2>{% if q %}Kết quả tìm kiếm{% else %}Khám phá theo chuyên mục{% endif %}</h2></div>
+    <form class="search" method="get" action="/"><input name="q" value="{{ q }}" placeholder="Tìm theo tiêu đề…"><button type="submit">Tìm</button>{% if q %}<a class="text-button" href="/">Xóa</a>{% endif %}</form>
+  </div>
+  {% if q %}
+    <div class="post-grid">
+      {% for p in search_posts %}
+      <article class="post-card">
+        <div class="card-meta">{% if p.category %}<a href="/chuyen-muc/{{ p.category.slug }}">{{ p.category.name }}</a>{% else %}Chưa phân loại{% endif %} · {{ p.created_at.strftime('%d/%m/%Y') }}</div>
+        <h3><a href="/bai/{{ p.slug }}">{{ p.title }}</a></h3>
+        <p>{{ p.excerpt or p.content[:180] }}</p>
+        <div class="card-foot"><span>✍ {{ p.author.display_name or p.author.username }}</span><span>{{ p.views }} lượt đọc</span></div>
+      </article>
+      {% else %}<div class="empty"><h3>Không tìm thấy bài viết phù hợp</h3><p>Thử một từ khóa khác nhé.</p></div>{% endfor %}
+    </div>
+  {% else %}
+    <div class="category-grid">
+      {% for c in categories %}
+      <a class="category-card" href="/chuyen-muc/{{ c.slug }}">
+        <div class="category-card-top"><span class="category-mark">✦</span><span class="category-count">{{ category_counts.get(c.id, 0) }} bài viết</span></div>
+        <h3>{{ c.name }}</h3>
+        <span class="category-open">Mở chuyên mục <span aria-hidden="true">→</span></span>
+      </a>
+      {% else %}<div class="empty"><h3>Chưa có chuyên mục</h3><p>Các chuyên mục sẽ xuất hiện tại đây.</p></div>{% endfor %}
+    </div>
+    <p class="category-note">Chọn một chuyên mục để đọc các bài viết được sắp xếp từ bài cũ nhất đến bài mới nhất.</p>
+  {% endif %}
+</section>
+{% endblock %}
